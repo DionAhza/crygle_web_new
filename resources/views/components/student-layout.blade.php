@@ -2,11 +2,11 @@
 @php
     $menu = [
         ['label' => 'Overview', 'icon' => 'M4 5a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm9 0a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1V5zM4 14a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5zm9 0a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5z', 'href' => null],
-        ['label' => 'Course Saya', 'icon' => 'M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z', 'href' => route('student.courses'), 'active' => request()->routeIs('student.*', 'learn.*')],
+        ['label' => 'Course Saya', 'icon' => 'M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z', 'href' => route('student.courses'), 'active' => request()->routeIs('student.courses', 'student.enroll', 'student.checkout*', 'student.submissions.*', 'learn.*')],
         ['label' => 'Bootcamp Saya', 'icon' => 'M12 6.25v11.5M7.5 4.5h9a2 2 0 012 2v11a2 2 0 01-2 2h-9a2 2 0 01-2-2v-11a2 2 0 012-2z', 'href' => null],
         ['label' => 'Explore Kelas', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z', 'href' => route('catalog.index'), 'active' => request()->routeIs('catalog.*')],
-        ['label' => 'Chat Mentor', 'icon' => 'M8 10h8M8 14h5m-9 6l3-3h11a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z', 'href' => null],
-        ['label' => 'Affiliate', 'icon' => 'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.3 0-6 1.8-6 4v2h12v-2c0-2.2-2.7-4-6-4z', 'href' => null],
+        ['label' => 'Chat Mentor', 'icon' => 'M8 10h8M8 14h5m-9 6l3-3h11a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z', 'href' => route('chat.index'), 'active' => request()->routeIs('chat.*')],
+        ['label' => 'Affiliate', 'icon' => 'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.3 0-6 1.8-6 4v2h12v-2c0-2.2-2.7-4-6-4z', 'href' => route('student.affiliate'), 'active' => request()->routeIs('student.affiliate', 'student.merchandise.*')],
         ['label' => 'Setting', 'icon' => 'M4 6h10m4 0h2M4 12h2m4 0h10M4 18h10m4 0h2M16 4v4M8 10v4M16 16v4', 'href' => route('profile.edit'), 'active' => request()->routeIs('profile.*')],
     ];
     $user = auth()->user();

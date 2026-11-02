@@ -1,6 +1,10 @@
 <x-panel-layout :title="$assignment->title" :heading="$assignment->title" :subtitle="$course->title.' · '.$lesson->title"
                 :back="['label' => 'Review Tugas', 'href' => route('mentor.submissions.index')]" width="max-w-4xl">
     <x-slot name="actions">
+        <form method="POST" action="{{ route('chat.start.student', $submission->student) }}">
+            @csrf
+            <x-btn variant="secondary" type="submit">Chat Siswa</x-btn>
+        </form>
         <x-submission-status :status="$submission->status" class="!px-4 !py-1.5 !text-sm" />
     </x-slot>
 

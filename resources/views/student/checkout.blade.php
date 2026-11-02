@@ -30,9 +30,37 @@
                 </div>
             </dl>
 
-            <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-                <span class="text-xs text-slate-500">Total Invest</span>
-                <span class="text-xl font-extrabold text-brand">{{ Format::rupiah($enrollment->course->price) }}</span>
+            {{-- Diskon poin: poin dipotong dari saldo saat dipakai, dan dikembalikan bila diubah/dilepas. --}}
+            @if ($pointsBalance > 0 || $enrollment->points_used > 0)
+                <div class="mt-6 rounded-xl border border-blue-100 bg-brand-50/60 p-4">
+                    <h2 class="text-xs font-bold text-slate-800">Pakai poin sebagai diskon</h2>
+                    <p class="mt-1 text-[11px] text-slate-500">
+                        Saldo {{ number_format($pointsBalance, 0, ',', '.') }} poin &middot; 1 poin = {{ Format::rupiah(config('crygle.point_value_idr')) }}
+                        @if ($maxPoints > 0) &middot; maksimal dipakai {{ number_format($maxPoints, 0, ',', '.') }} poin @endif
+                    </p>
+                    <form method="POST" action="{{ route('student.checkout.points', $enrollment) }}" class="mt-3 flex items-center gap-2">
+                        @csrf @method('PATCH')
+                        <input type="number" name="points" min="0" max="{{ $maxPoints }}" value="{{ old('points', $enrollment->points_used) }}"
+                               class="w-full rounded-lg border-brand-border px-3 py-2 text-xs focus:border-brand focus:ring-brand">
+                        <button class="shrink-0 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark">Terapkan</button>
+                    </form>
+                    @error('points')<p class="mt-2 text-[11px] text-rose-600">{{ $message }}</p>@enderror
+                </div>
+            @endif
+
+            <div class="mt-6 space-y-2 border-t border-slate-100 pt-5">
+                @if ($discount > 0)
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span>Harga Kelas</span><span>{{ Format::rupiah($enrollment->course->price) }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-emerald-600">
+                        <span>Diskon poin ({{ number_format($enrollment->points_used, 0, ',', '.') }} poin)</span><span>-{{ Format::rupiah($discount) }}</span>
+                    </div>
+                @endif
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-500">Total Invest</span>
+                    <span class="text-xl font-extrabold text-brand">{{ Format::rupiah($payable) }}</span>
+                </div>
             </div>
 
             @if ($snapToken)

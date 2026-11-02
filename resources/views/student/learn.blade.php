@@ -92,11 +92,20 @@
                         <div class="truncate text-[11px] text-slate-500">Mentor{{ $mentor->mentorType ? ' · '.$mentor->mentorType->name : '' }}</div>
                     </div>
                 </div>
-                <button type="button" disabled title="Fitur chat mentor segera hadir"
-                        class="mt-4 flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-900 text-xs font-semibold text-white opacity-90">
+                @if ($mode === 'student')
+                <form method="POST" action="{{ route('chat.start.mentor', $mentor) }}">
+                    @csrf
+                <button type="submit"
+                        class="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 text-xs font-semibold text-white transition hover:bg-slate-700">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 10h8M8 14h5m-9 6l3-3h11a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z"/></svg>
                     Chat Mentor Terkait
                 </button>
+                </form>
+                <form method="POST" action="{{ route('chat.start.course', $course) }}">
+                    @csrf
+                    <button type="submit" class="mt-2 flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 transition hover:bg-slate-50">Grup Diskusi Kelas</button>
+                </form>
+                @endif
             </div>
         </aside>
 

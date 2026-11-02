@@ -4,7 +4,10 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\MentorTypeController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\Admin\MerchandiseController as AdminMerchandiseController;
+use App\Http\Controllers\Admin\RedemptionController;
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Mentor\AssignmentController;
 use App\Http\Controllers\Mentor\CourseController as MentorCourseController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
@@ -13,9 +16,12 @@ use App\Http\Controllers\Mentor\ModuleController;
 use App\Http\Controllers\Mentor\SubmissionController as MentorSubmissionController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Student\AffiliateController;
 use App\Http\Controllers\Student\CheckoutController;
+use App\Http\Controllers\Student\CheckoutPointController;
 use App\Http\Controllers\Student\EnrollmentController as StudentEnrollmentController;
 use App\Http\Controllers\Student\LearnController;
+use App\Http\Controllers\Student\MerchandiseController as StudentMerchandiseController;
 use App\Http\Controllers\Student\MyCoursesController;
 use App\Http\Controllers\Student\SubmissionController as StudentSubmissionController;
 use App\Http\Controllers\SubmissionDownloadController;
@@ -67,6 +73,18 @@ Route::middleware(['auth', 'verified'])->prefix('belajar')->name('learn.')->grou
 Route::get('/tugas/{submission}/unduh', SubmissionDownloadController::class)
     ->middleware(['auth', 'verified'])->name('submissions.download');
 
+// ---------------------------------------------------------------- Chat (siswa & mentor)
+Route::middleware(['auth', 'verified', 'role:student|mentor'])->prefix('chat')->name('chat.')->group(function () {
+    Route::get('/', [ChatController::class, 'index'])->name('index');
+    Route::post('mentor/{mentor}', [ChatController::class, 'startPersonal'])->name('start.mentor');
+    Route::post('siswa/{student}', [ChatController::class, 'startWithStudent'])->name('start.student');
+    Route::post('kelas/{course}', [ChatController::class, 'openCourseGroup'])->name('start.course');
+    Route::get('lampiran/{message}', [ChatController::class, 'attachment'])->name('attachment');
+    Route::get('{conversation}', [ChatController::class, 'index'])->name('show');
+    Route::post('{conversation}/kirim', [ChatController::class, 'send'])->name('send');
+    Route::get('{conversation}/pesan', [ChatController::class, 'messages'])->name('messages');
+});
+
 // ---------------------------------------------------------------- Siswa
 Route::middleware(['auth', 'verified', 'role:student'])->name('student.')->group(function () {
     Route::get('/kelas-saya', MyCoursesController::class)->name('courses');
@@ -76,7 +94,11 @@ Route::middleware(['auth', 'verified', 'role:student'])->name('student.')->group
     Route::get('/checkout/{enrollment}/status', [CheckoutController::class, 'status'])->name('checkout.status');
     Route::get('/checkout/{enrollment}/berhasil', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::get('/checkout/{enrollment}/kuitansi', [CheckoutController::class, 'receipt'])->name('checkout.receipt');
+    Route::patch('/checkout/{enrollment}/poin', [CheckoutPointController::class, 'update'])->name('checkout.points');
     Route::post('/checkout/{enrollment}/simulate', [CheckoutController::class, 'simulate'])->name('checkout.simulate');
+    Route::get('/affiliate', [AffiliateController::class, 'index'])->name('affiliate');
+    Route::get('/affiliate/hadiah', [StudentMerchandiseController::class, 'index'])->name('merchandise.index');
+    Route::post('/affiliate/hadiah/{merchandise}/tukar', [StudentMerchandiseController::class, 'redeem'])->name('merchandise.redeem');
     Route::post('/belajar/{course}/materi/{lesson}/tugas', [StudentSubmissionController::class, 'store'])->name('submissions.store');
 });
 
@@ -113,6 +135,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/', AdminDashboardController::class)->name('dashboard');
         Route::resource('mentor-types', MentorTypeController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('mentors', AdminMentorController::class)->except('show');
+        Route::resource('merchandise', AdminMerchandiseController::class)->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['merchandise' => 'merchandise']);
+        Route::get('penukaran', [RedemptionController::class, 'index'])->name('redemptions.index');
+        Route::patch('penukaran/{redemption}/kirim', [RedemptionController::class, 'ship'])->name('redemptions.ship');
     });
 
 Route::middleware('auth')->group(function () {

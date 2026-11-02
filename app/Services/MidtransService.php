@@ -40,7 +40,15 @@ class MidtransService
 
     public function grossAmount(Enrollment $enrollment): int
     {
-        return (int) round((float) $enrollment->course->price);
+        $price = (int) round((float) $enrollment->course->price);
+
+        return max(0, $price - $this->discount($enrollment));
+    }
+
+    /** Diskon (rupiah) dari poin yang dipakai pada pendaftaran ini. */
+    public function discount(Enrollment $enrollment): int
+    {
+        return app(PointService::class)->toRupiah((int) $enrollment->points_used);
     }
 
     /** Membuat Snap token untuk enrollment (memanggil API Midtrans). */
@@ -60,12 +68,7 @@ class MidtransService
                 'order_id' => $orderId,
                 'gross_amount' => $this->grossAmount($enrollment),
             ],
-            'item_details' => [[
-                'id' => 'course-'.$enrollment->course_id,
-                'price' => $this->grossAmount($enrollment),
-                'quantity' => 1,
-                'name' => mb_substr($enrollment->course->title, 0, 50),
-            ]],
+            'item_details' => $this->itemDetails($enrollment),
             'customer_details' => [
                 'first_name' => $enrollment->student->name,
                 'email' => $enrollment->student->email,
@@ -76,6 +79,23 @@ class MidtransService
         $enrollment->update(['midtrans_order_id' => $orderId]);
 
         return $token;
+    }
+
+    /** Rincian item: harga kelas dan (bila ada) baris diskon poin bernilai negatif. */
+    private function itemDetails(Enrollment $enrollment): array
+    {
+        $items = [[
+            'id' => 'course-'.$enrollment->course_id,
+            'price' => (int) round((float) $enrollment->course->price),
+            'quantity' => 1,
+            'name' => mb_substr($enrollment->course->title, 0, 50),
+        ]];
+
+        if ($this->discount($enrollment) > 0) {
+            $items[] = ['id' => 'points', 'price' => -$this->discount($enrollment), 'quantity' => 1, 'name' => 'Diskon poin'];
+        }
+
+        return $items;
     }
 
     /**

@@ -46,6 +46,9 @@ class RegisteredUserController extends Controller
 
         $user->assignRole(Role::findOrCreate('student', 'web'));
 
+        // Tautkan ke pereferal bila mendaftar lewat tautan ?ref=KODE (kode tidak valid diabaikan).
+        app(\App\Services\ReferralService::class)->attach($user, $request->session()->pull('referral_code'));
+
         event(new Registered($user));
 
         Auth::login($user);

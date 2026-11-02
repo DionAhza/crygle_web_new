@@ -72,6 +72,7 @@ class GoogleController extends Controller
             ]);
             $user->forceFill(['google_id' => $google->getId(), 'email_verified_at' => now()])->save();
             $user->assignRole(Role::findOrCreate('student', 'web'));
+            app(\App\Services\ReferralService::class)->attach($user, request()->session()->pull('referral_code'));
         }
 
         Auth::login($user, remember: true);

@@ -113,7 +113,7 @@ Selain 8 tabel inti MVP, sistem ini sekarang mencakup ekspansi berikut:
   - Integrasi dengan `MustVerifyEmail` untuk pendaftar manual (non-Google).
 
 ### Ekspansi Fitur Interaktif & Growth (Fokus Saat Ini):
-- [ ] **Fase 9: Fitur Chat Real-time & Sistem Afiliasi (Referral/Poin)**
+- [x] **Fase 9: Fitur Chat Real-time & Sistem Afiliasi (Referral/Poin)** (selesai; chat memakai polling dan otomatis real-time bila Reverb dipasang — lihat `.env.example`)
   - *Chat:* Setup Laravel Reverb, migration tabel chat (`conversations`, `messages`), dan UI Chat (Direct & Group Course).
   - *Affiliate:* Update tabel `users` (`referral_code`), integrasi diskon poin di checkout Midtrans, dan halaman penukaran Merchandise.
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
+use App\Services\CheckoutPointService;
 use App\Services\CourseProgressService;
 use App\Services\MidtransService;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,7 @@ use Throwable;
 
 class CheckoutController extends Controller
 {
-    public function show(Request $request, Enrollment $enrollment, MidtransService $midtrans): View|RedirectResponse
+    public function show(Request $request, Enrollment $enrollment, MidtransService $midtrans, CheckoutPointService $points): View|RedirectResponse
     {
         $this->ensureOwner($request, $enrollment);
 
@@ -23,7 +24,7 @@ class CheckoutController extends Controller
             return redirect()->route('student.checkout.success', $enrollment);
         }
 
-        $enrollment->load(['course.mentor:id,name', 'student:id,name']);
+        $enrollment->load(['course.mentor:id,name', 'student']);
 
         $snapToken = null;
         $error = null;
@@ -43,6 +44,10 @@ class CheckoutController extends Controller
             'clientKey' => $midtrans->clientKey(),
             'canSimulate' => app()->environment('local') && ! $midtrans->configured(),
             'error' => $error,
+            'pointsBalance' => (int) $enrollment->student->points_balance,
+            'maxPoints' => $points->maxUsable($enrollment),
+            'discount' => $points->discountAmount($enrollment),
+            'payable' => $points->payable($enrollment),
         ]);
     }
 
