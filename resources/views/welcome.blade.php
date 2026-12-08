@@ -54,7 +54,7 @@
                  alt="Siswa belajar bersama mentor di Crygle Academy"
                  class="aspect-[4/3] w-full object-cover sm:aspect-video">
 
-            <a href="#video" aria-label="Putar video profil Crygle Academy"
+            <a href="#video" aria-label="Lihat video Crygle Academy"
                class="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-white shadow-xl ring-4 ring-white/60 transition hover:scale-105 hover:bg-brand-dark sm:h-20 sm:w-20">
                 <svg class="ml-1 h-7 w-7 sm:h-8 sm:w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M8 5v14l11-7z" />
@@ -320,7 +320,8 @@
             </div>
         </div>
     </section>
-        {{-- ============================== 3 PILAR ============================== --}}
+
+    {{-- ============================== 3 PILAR ============================== --}}
     @php
         $pilar = [
             [
@@ -437,16 +438,10 @@
         </div>
     </section>
 
-    {{-- ============================== APA KATA MEREKA (VIDEO) ============================== --}}
+    {{-- ============================== APA KATA MEREKA (INSTAGRAM REELS) ============================== --}}
     @php
-        // Ganti 'video' dengan link embed YouTube: https://www.youtube.com/embed/ID_VIDEO
-        $video = [
-            ['nama' => 'Almer Hadyan Raditya Deni', 'thumb' => 'images/video/1.jpg', 'video' => 'https://www.youtube.com/embed/XXXXXXXXXXX'],
-            ['nama' => 'Ahmad Musyaffa Hannan',     'thumb' => 'images/video/2.jpg', 'video' => 'https://www.youtube.com/embed/XXXXXXXXXXX'],
-            ['nama' => 'Naufal Hidayat Saputra',    'thumb' => 'images/video/3.jpg', 'video' => 'https://www.youtube.com/embed/XXXXXXXXXXX'],
-            ['nama' => 'Syakir Fajar Rahayu',       'thumb' => 'images/video/4.jpg', 'video' => 'https://www.youtube.com/embed/XXXXXXXXXXX'],
-            ['nama' => 'Denendra Kenzie Mulya Hariadi', 'thumb' => 'images/video/5.jpg', 'video' => 'https://www.youtube.com/embed/XXXXXXXXXXX'],
-        ];
+        // Tambah / ganti video cukup dengan ID Reel: instagram.com/reel/ID_REEL/
+        $reels = ['DdtIGG2pJ3f', 'DeoUgykJBzu', 'DfeIONkPHjP', 'DfoLoe0yhyC'];
     @endphp
 
     <section id="video" class="scroll-mt-20 bg-white py-12 lg:py-16">
@@ -458,34 +453,40 @@
                 </p>
             </div>
 
-            <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                @foreach ($video as $v)
-                    <button type="button" data-video="{{ $v['video'] }}"
-                            class="group relative aspect-[9/16] overflow-hidden rounded-xl bg-slate-200 text-left shadow-sm">
-                        <img src="{{ asset($v['thumb']) }}" alt="Video testimoni {{ $v['nama'] }}"
-                             class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105">
-                        <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></span>
+            <div data-carousel class="mt-10">
+                <div data-track class="flex snap-x snap-mandatory items-start gap-5 overflow-x-auto scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    @foreach ($reels as $id)
+                        <div data-item class="w-full shrink-0 snap-start md:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
+                            <div class="mx-auto max-w-[400px]">
+                            <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white pt-[calc(125%+11rem)]">
+                                <iframe src="https://www.instagram.com/reel/{{ $id }}/embed/"
+                                        title="Video Crygle Academy {{ $loop->iteration }}"
+                                        class="absolute inset-0 h-full w-full border-0"
+                                        scrolling="no" allowfullscreen
+                                        allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+                            </div>
+                            </div>
+                            <a href="https://www.instagram.com/reel/{{ $id }}/" target="_blank" rel="noopener"
+                               class="mt-2 block text-center text-xs font-semibold text-brand hover:underline">
+                                Tonton di Instagram &rarr;
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
 
-                        <span class="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-white shadow-lg ring-4 ring-white/50 transition group-hover:scale-110">
-                            <svg class="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-                        </span>
-
-                        <span class="absolute inset-x-0 bottom-0 p-3 text-sm font-bold leading-snug text-white">{{ $v['nama'] }}</span>
-                    </button>
-                @endforeach
+                <div data-controls class="mt-8 flex items-center justify-center gap-3">
+                    <button type="button" data-prev aria-label="Sebelumnya"
+                            class="flex h-8 w-8 items-center justify-center rounded-full border border-brand text-brand transition hover:bg-brand hover:text-white">&lsaquo;</button>
+                    <div data-dots class="flex items-center gap-1.5"
+                         data-dot-active="bg-brand w-2 h-2" data-dot-idle="bg-blue-200 w-1.5 h-1.5"></div>
+                    <button type="button" data-next aria-label="Berikutnya"
+                            class="flex h-8 w-8 items-center justify-center rounded-full border border-brand text-brand transition hover:bg-brand hover:text-white">&rsaquo;</button>
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- Modal video --}}
-    <dialog id="video-modal" class="m-auto w-[min(92vw,380px)] overflow-hidden rounded-2xl bg-black p-0 backdrop:bg-black/70">
-        <button type="button" id="video-close" aria-label="Tutup video"
-                class="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-lg font-bold text-slate-800 hover:bg-white">&times;</button>
-        <iframe id="video-frame" class="aspect-[9/16] w-full" src="" title="Video testimoni"
-                allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    </dialog>
-
-        {{-- ============================== TESTIMONI ============================== --}}
+    {{-- ============================== TESTIMONI ============================== --}}
     @php
         $testimoni = [
             ['inisial' => 'RS', 'nama' => 'Rina Susanti', 'peran' => 'Orang Tua Almer Hidayat',
@@ -540,7 +541,8 @@
             </div>
         </div>
     </section>
-        {{-- ============================== FAQ ============================== --}}
+
+    {{-- ============================== FAQ ============================== --}}
     @php
         // Dua kolom, masing-masing 4 pertanyaan. Item pertama di tiap kolom terbuka secara default.
         $faq = [
@@ -631,7 +633,7 @@
 
     <x-site-footer />
 
-    {{-- ============================== SCRIPT: CAROUSEL + MODAL VIDEO ============================== --}}
+    {{-- ============================== SCRIPT: CAROUSEL ============================== --}}
     <script>
         // Carousel generik: berlaku untuk semua elemen [data-carousel]
         document.querySelectorAll('[data-carousel]').forEach(root => {
@@ -675,26 +677,6 @@
 
             renderDots();
         });
-
-        // Modal video testimoni
-        (() => {
-            const modal = document.getElementById('video-modal');
-            const frame = document.getElementById('video-frame');
-
-            document.querySelectorAll('[data-video]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const url = btn.dataset.video + (btn.dataset.video.includes('?') ? '&' : '?') + 'autoplay=1';
-                    frame.src = url;
-                    modal.showModal();
-                });
-            });
-
-            const close = () => { modal.close(); frame.src = ''; };
-            document.getElementById('video-close').addEventListener('click', close);
-            modal.addEventListener('click', e => { if (e.target === modal) close(); });
-            modal.addEventListener('cancel', () => { frame.src = ''; }); // tombol Esc
-        })();
     </script>
-
 </body>
 </html>
