@@ -13,42 +13,113 @@ use App\Models\User;
 use App\Services\CourseProgressService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1. Membuat Roles dan Permissions
         $this->call(RolesAndPermissionsSeeder::class);
 
-        // Semua akun demo memakai password: "password"
-        $admin = User::factory()->create(['name' => 'Admin Crygle', 'email' => 'admin@crygle.test']);
+        // Helper untuk membuat akun demo tanpa Faker
+        $createDemoUser = function (array $attributes): User {
+            $user = User::where('email', $attributes['email'])->first();
+
+            if (!$user) {
+                $user = new User();
+            }
+
+            $user->forceFill(array_merge([
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+                'remember_token' => Str::random(10),
+            ], $attributes));
+
+            $user->save();
+
+            return $user;
+        };
+
+        // 2. Membuat akun Admin
+        $admin = $createDemoUser([
+            'name' => 'Admin Crygle',
+            'email' => 'admin@crygle.test',
+        ]);
+
         $admin->assignRole('admin');
 
-        // Tipe mentor bersifat dinamis (dikelola Admin); ini hanya contoh awal.
+        // 3. Membuat tipe mentor
         $types = collect(['3D', 'UI/UX', 'Web Development'])
-            ->mapWithKeys(fn ($name) => [$name => MentorType::create(['name' => $name, 'slug' => MentorType::uniqueSlug($name)])]);
+            ->mapWithKeys(function ($name) {
+                $slug = MentorType::uniqueSlug($name);
 
-        $mentor = User::factory()->create([
-            'name' => 'Mentor Crygle', 'email' => 'mentor@crygle.test',
+                $type = MentorType::firstOrCreate(
+                    ['slug' => $slug],
+                    ['name' => $name]
+                );
+
+                return [$name => $type];
+            });
+
+        // 4. Membuat akun Mentor
+        $mentor = $createDemoUser([
+            'name' => 'Mentor Crygle',
+            'email' => 'mentor@crygle.test',
             'mentor_type_id' => $types['Web Development']->id,
         ]);
+
         $mentor->assignRole('mentor');
 
-        $student = User::factory()->create(['name' => 'Siswa Demo', 'email' => 'student@crygle.test']);
+        // 5. Membuat akun Siswa
+        $student = $createDemoUser([
+            'name' => 'Siswa Demo',
+            'email' => 'student@crygle.test',
+        ]);
+
         $student->assignRole('student');
 
+        // 6. Data kursus dummy
         $catalog = [
-            ['Dasar Pemrograman Web dengan Laravel', 'basic', 0, [
-                'Pengenalan Laravel' => ['Apa itu Laravel?', 'Instalasi dan Struktur Proyek', 'Routing Dasar'],
-                'Blade dan Database' => ['Blade Template', 'Migration dan Eloquent', 'CRUD Sederhana'],
-            ]],
-            ['Membangun REST API dengan Laravel', 'intermediate', 199000, [
-                'Fondasi API' => ['Konsep REST', 'API Resource', 'Autentikasi Sanctum'],
-                'API Produksi' => ['Validasi dan Error Handling', 'Testing API', 'Deployment'],
-            ]],
+            [
+                'Dasar Pemrograman Web dengan Laravel',
+                'basic',
+                0,
+                [
+                    'Pengenalan Laravel' => [
+                        'Apa itu Laravel?',
+                        'Instalasi dan Struktur Proyek',
+                        'Routing Dasar',
+                    ],
+                    'Blade dan Database' => [
+                        'Blade Template',
+                        'Migration dan Eloquent',
+                        'CRUD Sederhana',
+                    ],
+                ],
+            ],
+            [
+                'Membangun REST API dengan Laravel',
+                'intermediate',
+                199000,
+                [
+                    'Fondasi API' => [
+                        'Konsep REST',
+                        'API Resource',
+                        'Autentikasi Sanctum',
+                    ],
+                    'API Produksi' => [
+                        'Validasi dan Error Handling',
+                        'Testing API',
+                        'Deployment',
+                    ],
+                ],
+            ],
         ];
 
+        // 7. Membuat kursus, modul, materi, dan tugas
         foreach ($catalog as [$title, $level, $price, $modules]) {
+
             $course = Course::create([
                 'mentor_id' => $mentor->id,
                 'title' => $title,
@@ -60,7 +131,9 @@ class DatabaseSeeder extends Seeder
             ]);
 
             $moduleOrder = 1;
+
             foreach ($modules as $moduleTitle => $lessons) {
+
                 $module = Module::create([
                     'course_id' => $course->id,
                     'title' => $moduleTitle,
@@ -68,7 +141,9 @@ class DatabaseSeeder extends Seeder
                 ]);
 
                 $lessonOrder = 1;
+
                 foreach ($lessons as $lessonTitle) {
+
                     $lesson = Lesson::create([
                         'module_id' => $module->id,
                         'title' => $lessonTitle,
@@ -80,8 +155,9 @@ class DatabaseSeeder extends Seeder
                         'is_free_preview' => $moduleOrder === 2 && $lessonOrder === 1,
                     ]);
 
-                    // Lesson terakhir tiap modul memiliki tugas.
+                    // Membuat tugas pada materi terakhir setiap modul
                     if ($lessonOrder === count($lessons)) {
+
                         Assignment::create([
                             'lesson_id' => $lesson->id,
                             'title' => "Tugas: {$lessonTitle}",
@@ -96,29 +172,51 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $demoCourse = Course::where('slug', Str::slug($catalog[0][0]))->firstOrFail();
+        // 8. Enrollment siswa pada kursus gratis
+        $demoCourse = Course::where(
+            'slug',
+            Str::slug($catalog[0][0])
+        )->firstOrFail();
 
-        $enrollment = Enrollment::create([
-            'student_id' => $student->id,
-            'course_id' => $demoCourse->id,
-            'payment_status' => 'paid',
-        ]);
+        $enrollment = Enrollment::firstOrCreate(
+            [
+                'student_id' => $student->id,
+                'course_id' => $demoCourse->id,
+            ],
+            [
+                'payment_status' => 'paid',
+            ]
+        );
 
-        // Contoh alur Fase 5: siswa demo sudah menyelesaikan 2 materi pertama dan
-        // mengirim tugas pada materi ke-3, sehingga langsung muncul di antrean review mentor.
+        // 9. Membuat progress pembelajaran siswa
         $progress = app(CourseProgressService::class);
+
         $lessons = $progress->orderedLessons($demoCourse);
 
         foreach ($lessons->take(2) as $lesson) {
-            $progress->markCompleted($student, $lesson, $enrollment);
+            $progress->markCompleted(
+                $student,
+                $lesson,
+                $enrollment
+            );
         }
 
-        Submission::create([
-            'assignment_id' => $lessons[2]->assignment->id,
-            'student_id' => $student->id,
-            'attachment_url' => 'https://github.com/siswa-demo/laravel-routing',
-            'student_note' => 'Ini hasil latihan routing saya, mohon dicek ya Kak.',
-            'status' => 'pending',
-        ]);
+        // 10. Membuat submission tugas demo
+        $thirdLesson = $lessons->get(2);
+
+        if ($thirdLesson && $thirdLesson->assignment) {
+
+            Submission::firstOrCreate(
+                [
+                    'assignment_id' => $thirdLesson->assignment->id,
+                    'student_id' => $student->id,
+                ],
+                [
+                    'attachment_url' => 'https://github.com/siswa-demo/laravel-routing',
+                    'student_note' => 'Ini hasil latihan routing saya, mohon dicek ya Kak.',
+                    'status' => 'pending',
+                ]
+            );
+        }
     }
 }

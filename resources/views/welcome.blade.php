@@ -37,7 +37,7 @@
                     pembelajaran berbasis proyek, level yang bertahap, dan hasil karya yang bisa
                     menjadi portfolio.
                 </p>
-                <a href="https://wa.me/62XXXXXXXXXXX?text=Halo%20Crygle%20Academy,%20saya%20ingin%20konsultasi%20program%20untuk%20anak"
+                <a href="https://wa.me/6285283812211?text=Halo%20Crygle%20Academy,%20saya%20ingin%20konsultasi%20program%20untuk%20anak"
                    target="_blank" rel="noopener"
                    class="mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark">
                     <svg class="h-4 w-4 text-green-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -619,7 +619,7 @@
                 <p class="mt-4 text-sm leading-relaxed text-slate-500 sm:text-base">
                     Bantu anak mulai mengenal teknologi, membangun skill, dan menghasilkan karya sesuai usia dan minatnya.
                 </p>
-                <a href="https://wa.me/62XXXXXXXXXXX?text=Halo%20Crygle%20Academy,%20saya%20ingin%20konsultasi%20program%20untuk%20anak"
+                <a href="https://wa.me/6285283812211?text=Halo%20Crygle%20Academy,%20saya%20ingin%20konsultasi%20program%20untuk%20anak"
                    target="_blank" rel="noopener"
                    class="mt-7 inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-brand-dark">
                     <svg class="h-4 w-4 text-green-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
