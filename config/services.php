@@ -31,7 +31,9 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+        // Nilai kosong (GOOGLE_REDIRECT_URI=) juga jatuh ke default. Wajib sama persis dengan
+        // "Authorized redirect URIs" di Google Cloud Console dan memakai host yang dibuka di browser.
+        'redirect' => env('GOOGLE_REDIRECT_URI') ?: '/auth/google/callback',
     ],
 
     'midtrans' => [

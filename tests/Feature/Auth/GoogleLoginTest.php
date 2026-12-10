@@ -4,6 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
@@ -20,7 +23,12 @@ class GoogleLoginTest extends TestCase
     {
         parent::setUp();
         $this->seed(RolesAndPermissionsSeeder::class);
-        config(['services.google.client_id' => 'id', 'services.google.client_secret' => 'secret']);
+        // Redirect URI dibuat relatif agar tes tidak bergantung pada GOOGLE_REDIRECT_URI di .env pengembang.
+        config([
+            'services.google.client_id' => 'id',
+            'services.google.client_secret' => 'secret',
+            'services.google.redirect' => '/auth/google/callback',
+        ]);
     }
 
     private function fakeGoogle(array $overrides = [], bool $verified = true): void
@@ -120,6 +128,84 @@ class GoogleLoginTest extends TestCase
         $this->get(route('auth.google.callback'))->assertRedirect(route('login'))->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_oauth_state_survives_between_redirect_and_callback(): void
+    {
+        // Memakai driver Socialite asli (bukan mock): state harus tersimpan di sesi sebelum redirect ke Google
+        // dan sesi yang sama harus tersedia saat callback.
+        $response = $this->get(route('auth.google'));
+        $location = $response->headers->get('Location');
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+        $this->assertStringStartsWith('https://accounts.google.com/', $location);
+        $this->assertNotEmpty($query['state'] ?? null);
+        $this->assertSame($query['state'], session('state'));
+
+        // Klien HTTP palsu untuk token + profil Google (tanpa jaringan). Driver dibuat ulang agar memakai request callback.
+        config(['services.google.guzzle' => ['handler' => HandlerStack::create(new MockHandler([
+            new Response(200, [], json_encode(['access_token' => 'tok', 'expires_in' => 3600])),
+            new Response(200, [], json_encode([
+                'sub' => 'g-777', 'email' => 'siswa@gmail.com', 'email_verified' => true,
+                'name' => 'Siswa Google', 'picture' => 'https://lh3.googleusercontent.com/p.png',
+            ])),
+        ]))]]);
+        Socialite::forgetDrivers();
+
+        $this->get(route('auth.google.callback', ['state' => $query['state'], 'code' => 'kode']))
+            ->assertRedirect(route('dashboard'));
+
+        $user = User::where('email', 'siswa@gmail.com')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('g-777', $user->google_id);
+        $this->assertTrue($user->hasRole('student'));
+    }
+
+    public function test_callback_without_session_state_is_rejected_with_clear_message(): void
+    {
+        $this->get(route('auth.google.callback', ['state' => 'palsu', 'code' => 'kode']))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertStringContainsString('Sesi login Google', session('errors')->first('email'));
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_user_denying_access_at_google_gets_a_friendly_message_without_calling_provider(): void
+    {
+        Socialite::shouldReceive('driver')->never();
+
+        $this->get(route('auth.google.callback', ['error' => 'access_denied']))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => 'Login dengan Google dibatalkan. Silakan coba lagi.']);
+
+        $this->assertGuest();
+    }
+
+    public function test_redirect_from_a_different_host_goes_to_the_redirect_uri_host_first(): void
+    {
+        config(['services.google.redirect' => 'http://localhost:8000/auth/google/callback']);
+
+        // Dibuka lewat 127.0.0.1 padahal redirect URI memakai localhost: sesi harus dibuat di host yang benar.
+        $this->get('http://127.0.0.1:8000/auth/google?ref=ABC123')
+            ->assertRedirect('http://localhost:8000/auth/google?ref=ABC123&canonical=1');
+        $this->assertNull(session('state'));
+
+        // Di host yang benar, OAuth berjalan dan state tersimpan.
+        $response = $this->get('http://localhost:8000/auth/google?ref=ABC123&canonical=1');
+        $this->assertStringStartsWith('https://accounts.google.com/', $response->headers->get('Location'));
+        $this->assertNotEmpty(session('state'));
+    }
+
+    public function test_canonical_marker_prevents_redirect_loop(): void
+    {
+        config(['services.google.redirect' => 'http://localhost:8000/auth/google/callback']);
+
+        // Penanda sudah ada tetapi host masih berbeda (mis. proxy mengubah Host): jangan redirect lagi.
+        $response = $this->get('http://127.0.0.1:8000/auth/google?canonical=1');
+
+        $this->assertStringStartsWith('https://accounts.google.com/', $response->headers->get('Location'));
     }
 
     public function test_authenticated_users_cannot_use_google_routes(): void
